@@ -4,7 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090911">
 <title>TogetherFlix</title>
+
 <style>
 :root {
   --bg:#090911;
@@ -14,29 +16,29 @@
   --text:#f8f7ff;
   --muted:#aaa8bd;
 }
-*{box-sizing:border-box}
-body{
+* { box-sizing:border-box; }
+body {
   margin:0;
   background:var(--bg);
   color:var(--text);
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
-header{
+header {
   padding:20px;
   display:flex;
   justify-content:space-between;
   align-items:center;
   border-bottom:1px solid #29283b;
 }
-.logo{
+.logo {
   font-size:24px;
   font-weight:800;
   background:linear-gradient(90deg,#a78bfa,#f472b6);
   -webkit-background-clip:text;
   color:transparent;
 }
-button{
+button {
   border:0;
   border-radius:12px;
   padding:13px 18px;
@@ -45,24 +47,24 @@ button{
   font-weight:700;
   cursor:pointer;
 }
-button.secondary{background:#29283b}
-button:disabled{opacity:.5}
-main{
+button.secondary { background:#29283b; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+main {
   width:min(100%,850px);
   margin:auto;
   padding:22px 16px 50px;
 }
-.card{
+.card {
   background:var(--panel);
   border:1px solid #29283b;
   border-radius:20px;
   padding:20px;
   margin:16px 0;
 }
-h1{font-size:30px;margin:12px 0}
-h2{font-size:20px;margin-top:0}
-p{color:var(--muted);line-height:1.5}
-input{
+h1 { font-size:30px; margin:12px 0; }
+h2 { font-size:20px; margin-top:0; }
+p { color:var(--muted); line-height:1.5; }
+input {
   width:100%;
   padding:14px;
   margin:8px 0;
@@ -72,16 +74,20 @@ input{
   color:white;
   font-size:15px;
 }
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.actions button{flex:1}
-#player{
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.actions button { flex:1; }
+#player {
   width:100%;
   max-height:460px;
   background:black;
   border-radius:14px;
   margin-top:12px;
 }
-#chatMessages{
+#chatMessages {
   height:230px;
   overflow:auto;
   background:#0d0d18;
@@ -89,16 +95,20 @@ input{
   border-radius:12px;
   margin:12px 0;
 }
-.message{
+.message {
   padding:9px 12px;
   background:#242238;
   border-radius:12px;
   margin:7px 0;
   overflow-wrap:anywhere;
 }
-.message small{color:#c4b5fd}
-.hidden{display:none!important}
-#toast{
+.message small {
+  color:#c4b5fd;
+  display:block;
+  margin-bottom:4px;
+}
+.hidden { display:none!important; }
+#toast {
   position:fixed;
   bottom:20px;
   left:50%;
@@ -109,84 +119,153 @@ input{
   display:none;
   z-index:10;
   max-width:90%;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#roomCodeLabel {
+  color:#c4b5fd;
+  letter-spacing:2px;
+}
+.note {
+  font-size:12px;
+  color:var(--muted);
+}
+@media(max-width:500px) {
+  header { padding:15px; }
+  .logo { font-size:20px; }
+  .card { padding:16px; }
+  h1 { font-size:26px; }
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <div class="logo">TogetherFlix ✦</div>
-  <button class="secondary" id="logoutBtn" style="display:none">Logout</button>
+  <button class="secondary hidden" id="logoutBtn">Logout</button>
 </header>
 
 <main>
+
+  <!-- LOGIN / SIGNUP -->
   <section id="authSection" class="card">
     <h1>Watch together. ❤️</h1>
     <p>Sign in and create a private room for two.</p>
-    <input id="email" type="email" placeholder="Email address">
-    <input id="password" type="password" placeholder="Password">
+
+    <input id="email" type="email"
+      placeholder="Email address"
+      autocomplete="email">
+
+    <input id="password" type="password"
+      placeholder="Password (minimum 6 characters)"
+      autocomplete="current-password">
+
     <div class="actions">
       <button id="loginBtn">Login</button>
       <button id="signupBtn" class="secondary">Create account</button>
     </div>
+
+    <p class="note" id="authStatus">Create an account or sign in to continue.</p>
   </section>
 
+  <!-- HOME -->
   <section id="homeSection" class="hidden">
+
     <div class="card">
       <h1>Your private movie night 🍿</h1>
       <p>Create a room and share its code with your person.</p>
       <button id="createRoomBtn">Create room</button>
     </div>
+
     <div class="card">
       <h2>Join a room</h2>
-      <input id="roomCodeInput" placeholder="Enter room code">
+      <input id="roomCodeInput"
+        placeholder="Enter room code"
+        autocomplete="off">
       <button id="joinRoomBtn">Join room</button>
     </div>
+
   </section>
 
+  <!-- ROOM -->
   <section id="roomSection" class="hidden">
+
     <div class="card">
       <h2>Our room ❤️</h2>
       <p>Room code: <strong id="roomCodeLabel"></strong></p>
+      <button class="secondary" id="copyRoomBtn">Copy room code</button>
       <p id="memberStatus">Waiting for your person...</p>
       <button class="secondary" id="leaveRoomBtn">Leave room</button>
     </div>
 
     <div class="card">
       <h2>Choose a video 🎬</h2>
-      <input id="videoUrl" placeholder="Paste a direct video URL">
+
+      <input id="videoUrl"
+        placeholder="Paste a direct video URL">
+
       <div class="actions">
         <button id="loadUrlBtn">Load video</button>
         <button class="secondary" id="pickFileBtn">Choose file</button>
       </div>
-      <input type="file" id="fileInput" accept="video/*" hidden>
+
+      <input type="file" id="fileInput"
+        accept="video/*" hidden>
+
       <video id="player" controls playsinline></video>
-      <p>Video sync works with compatible direct video links. Local files play only on this device.</p>
+
+      <p class="note">
+        Use a direct MP4 or compatible video URL for both phones.
+        A file selected from your phone plays only on that device.
+      </p>
     </div>
 
     <div class="card">
       <h2>Our chat 💬</h2>
+
       <div id="chatMessages"></div>
+
       <div class="actions">
-        <input id="chatInput" placeholder="Write a message..." style="flex:3">
+        <input id="chatInput"
+          placeholder="Write a message..."
+          style="flex:3">
         <button id="sendBtn" style="flex:1">Send</button>
       </div>
     </div>
+
   </section>
+
 </main>
 
 <div id="toast"></div>
- 
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import {
-  getAuth, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signOut, onAuthStateChanged
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 import {
-  getDatabase, ref, set, get, update, push,
-  onValue, onChildAdded, serverTimestamp
+  getDatabase,
+  ref,
+  set,
+  update,
+  push,
+  onValue,
+  onChildAdded,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+
+/* FIREBASE CONFIG */
 
 const firebaseConfig = {
   apiKey: "AIzaSyAqVHuQ6lD6Jm_B8UqXjA24VRkLockh40U",
@@ -202,205 +281,333 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+
+
+/* ELEMENTS */
+
 const $ = id => document.getElementById(id);
+const player = $("player");
 
 let currentUser = null;
 let currentRoom = null;
+
 let stopRoomListener = null;
 let stopChatListener = null;
+
 let applyingRemoteChange = false;
 let localVideoUrl = null;
+let lastSync = 0;
+
+
+/* HELPERS */
 
 function toast(message) {
   const box = $("toast");
   box.textContent = message;
   box.style.display = "block";
-  setTimeout(() => box.style.display = "none", 3000);
+
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => {
+    box.style.display = "none";
+  }, 3500);
 }
 
 function showSection(section) {
-  ["authSection","homeSection","roomSection"].forEach(id =>
-    $(id).classList.add("hidden")
-  );
+  ["authSection", "homeSection", "roomSection"].forEach(id => {
+    $(id).classList.add("hidden");
+  });
+
   section.classList.remove("hidden");
 }
 
 function makeRoomCode() {
-  return Math.random().toString(36).substring(2, 8).toUpperCase();
+  return Math.random().toString(36)
+    .substring(2, 8).toUpperCase();
 }
+
+function showAuthError(error) {
+  const messages = {
+    "auth/email-already-in-use": "This email already has an account. Please login.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/invalid-credential": "Email or password is incorrect.",
+    "auth/user-not-found": "No account found. Please create an account.",
+    "auth/wrong-password": "Incorrect password.",
+    "auth/network-request-failed": "Internet connection problem. Try again.",
+    "auth/too-many-requests": "Too many attempts. Please try again later.",
+    "auth/operation-not-allowed": "Email/password login is not enabled in Firebase."
+  };
+
+  const message = messages[error.code] ||
+    error.message ||
+    "Something went wrong.";
+
+  $("authStatus").textContent = message;
+  toast(message);
+}
+
+function stopRoomListeners() {
+  if (stopRoomListener) stopRoomListener();
+  if (stopChatListener) stopChatListener();
+
+  stopRoomListener = null;
+  stopChatListener = null;
+}
+
+function leaveCurrentRoom() {
+  stopRoomListeners();
+  currentRoom = null;
+  $("chatMessages").innerHTML = "";
+}
+
+
+/* AUTHENTICATION */
 
 $("signupBtn").onclick = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
-  if (!email || password.length < 6) {
-    toast("Enter email and password (minimum 6 characters).");
+
+  if (!email || !password) {
+    toast("Enter your email and password.");
     return;
   }
+
+  if (password.length < 6) {
+    toast("Password must be at least 6 characters.");
+    return;
+  }
+
+  $("signupBtn").disabled = true;
+  $("authStatus").textContent = "Creating your account...";
+
   try {
     await createUserWithEmailAndPassword(auth, email, password);
-    toast("Account created!");
-  } catch (e) {
-    toast(e.message);
+    $("authStatus").textContent = "Account created successfully!";
+    toast("Account created! ❤️");
+  } catch (error) {
+    showAuthError(error);
+  } finally {
+    $("signupBtn").disabled = false;
   }
 };
+
 
 $("loginBtn").onclick = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
+
   if (!email || !password) {
-    toast("Enter email and password.");
+    toast("Enter your email and password.");
     return;
   }
+
+  $("loginBtn").disabled = true;
+  $("authStatus").textContent = "Signing in...";
+
   try {
     await signInWithEmailAndPassword(auth, email, password);
     toast("Welcome back!");
-  } catch (e) {
-    toast(e.message);
+  } catch (error) {
+    showAuthError(error);
+  } finally {
+    $("loginBtn").disabled = false;
   }
 };
+
+
+$("logoutBtn").onclick = async () => {
+  try {
+    leaveCurrentRoom();
+    await signOut(auth);
+    toast("Logged out.");
+  } catch (error) {
+    toast(error.message);
+  }
+};
+
 
 onAuthStateChanged(auth, user => {
   currentUser = user;
+
   if (user) {
+    $("authStatus").textContent = "Signed in: " + user.email;
+    $("logoutBtn").classList.remove("hidden");
     showSection($("homeSection"));
-    $("logoutBtn").style.display = "block";
   } else {
     leaveCurrentRoom();
+    $("logoutBtn").classList.add("hidden");
     showSection($("authSection"));
-    $("logoutBtn").style.display = "none";
   }
 });
 
-$("logoutBtn").onclick = async () => {
-  leaveCurrentRoom();
-  await signOut(auth);
-};
+
+/* CREATE ROOM */
 
 $("createRoomBtn").onclick = async () => {
-  if (!currentUser) return;
-  try {
-    let code, snapshot;
-    do {
-      code = makeRoomCode();
-      snapshot = await get(ref(db, "rooms/" + code));
-    } while (snapshot.exists());
+  if (!currentUser) {
+    toast("Please login first.");
+    return;
+  }
 
+  const code = makeRoomCode();
+
+  $("createRoomBtn").disabled = true;
+
+  try {
     await set(ref(db, "rooms/" + code), {
       createdBy: currentUser.uid,
       createdAt: serverTimestamp(),
-      members: { [currentUser.uid]: true },
-      video: { url: "", playing: false, time: 0 }
+
+      members: {
+        [currentUser.uid]: true
+      },
+
+      video: {
+        url: "",
+        playing: false,
+        time: 0
+      }
     });
 
     enterRoom(code);
-    toast("Room created!");
-  } catch (e) {
-    toast("Room error: " + e.message);
+    toast("Room created! Share your code ❤️");
+
+  } catch (error) {
+    toast("Room creation failed: " + error.message);
+  } finally {
+    $("createRoomBtn").disabled = false;
   }
 };
 
 
+/* JOIN ROOM */
+
 $("joinRoomBtn").onclick = async () => {
-  if (!currentUser) return;
+  if (!currentUser) {
+    toast("Please login first.");
+    return;
+  }
 
   const code = $("roomCodeInput").value.trim().toUpperCase();
 
   if (!code) {
-    toast("Enter room code.");
+    toast("Enter a room code.");
     return;
   }
 
+  $("joinRoomBtn").disabled = true;
+
   try {
-    await update(ref(db, "rooms/" + code + "/members"), {
-      [currentUser.uid]: true
-    });
+    await set(
+      ref(db, "rooms/" + code + "/members/" + currentUser.uid),
+      true
+    );
 
     enterRoom(code);
-    toast("Joined room!");
+    toast("Joined room! ❤️");
+
   } catch (error) {
-    toast("Room join failed. Check the code or room capacity.");
+    toast("Could not join room: " + error.message);
+  } finally {
+    $("joinRoomBtn").disabled = false;
   }
 };
 
 
-  try {
-    const roomRef = ref(db, "rooms/" + code);
-    const snapshot = await get(roomRef);
-    if (!snapshot.exists()) {
-      toast("Room not found.");
-      return;
-    }
-
-    const members = snapshot.val().members || {};
-    const ids = Object.keys(members);
-    if (!members[currentUser.uid] && ids.length >= 2) {
-      toast("Room is full.");
-      return;
-    }
-
-    await update(ref(db, "rooms/" + code + "/members"), {
-      [currentUser.uid]: true
-    });
-    enterRoom(code);
-    toast("Joined room!");
-  } catch (e) {
-    toast("Join error: " + e.message);
-  }
-};
+/* ENTER ROOM */
 
 function enterRoom(code) {
   leaveCurrentRoom();
+
   currentRoom = code;
+
   $("roomCodeLabel").textContent = code;
   $("chatMessages").innerHTML = "";
+
   showSection($("roomSection"));
 
-  stopRoomListener = onValue(ref(db, "rooms/" + code), snapshot => {
+  const roomRef = ref(db, "rooms/" + code);
+
+  stopRoomListener = onValue(roomRef, snapshot => {
+
     if (!snapshot.exists()) {
-      toast("Room no longer exists.");
+      toast("Room does not exist.");
       leaveCurrentRoom();
       showSection($("homeSection"));
       return;
     }
 
     const room = snapshot.val();
-    const count = Object.keys(room.members || {}).length;
-    $("memberStatus").textContent =
-      count >= 2 ? "Both of you are here ❤️" : "Waiting for your person...";
 
-    const video = room.video || {};
-    if (video.url && video.url !== player.dataset.roomUrl) {
-      player.dataset.roomUrl = video.url;
+    const members = room.members || {};
+    const memberCount = Object.keys(members).length;
+
+    $("memberStatus").textContent =
+      memberCount >= 2
+        ? "Both of you are here ❤️"
+        : "Waiting for your person...";
+
+    const videoData = room.video || {};
+
+    if (!videoData.url) return;
+
+    // Do not apply our own changes back to our player.
+    if (videoData.updatedBy === currentUser.uid) return;
+
+    if (videoData.url !== player.dataset.roomUrl) {
+      player.dataset.roomUrl = videoData.url;
       applyingRemoteChange = true;
-      player.src = video.url;
+      player.src = videoData.url;
       player.load();
+
       player.onloadedmetadata = () => {
         applyingRemoteChange = false;
       };
     }
 
-    if (video.url && player.dataset.roomUrl === video.url) {
-      if (Math.abs(player.currentTime - (video.time || 0)) > 2) {
+    if (videoData.url === player.dataset.roomUrl) {
+
+      if (Math.abs(player.currentTime - (videoData.time || 0)) > 2) {
         applyingRemoteChange = true;
-        player.currentTime = video.time || 0;
-        setTimeout(() => applyingRemoteChange = false, 500);
+        player.currentTime = videoData.time || 0;
+
+        setTimeout(() => {
+          applyingRemoteChange = false;
+        }, 500);
       }
 
-      if (video.playing && player.paused) {
+      if (videoData.playing && player.paused) {
         applyingRemoteChange = true;
-        player.play().catch(() => {});
-        setTimeout(() => applyingRemoteChange = false, 500);
-      } else if (!video.playing && !player.paused) {
+
+        player.play().catch(() => {
+          toast("Tap Play on your phone to start the video.");
+        });
+
+        setTimeout(() => {
+          applyingRemoteChange = false;
+        }, 700);
+
+      } else if (!videoData.playing && !player.paused) {
         applyingRemoteChange = true;
         player.pause();
-        setTimeout(() => applyingRemoteChange = false, 500);
+
+        setTimeout(() => {
+          applyingRemoteChange = false;
+        }, 500);
       }
     }
+
+  }, error => {
+    toast("Room connection error: " + error.message);
   });
+
+
+  /* CHAT LISTENER */
 
   stopChatListener = onChildAdded(
     ref(db, "rooms/" + code + "/messages"),
     snapshot => {
+
       const message = snapshot.val();
       if (!message) return;
 
@@ -414,130 +621,212 @@ function enterRoom(code) {
       body.textContent = message.text || "";
 
       item.append(name, body);
+
       $("chatMessages").appendChild(item);
-      $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+      $("chatMessages").scrollTop =
+        $("chatMessages").scrollHeight;
+
+    },
+    error => {
+      toast("Chat connection error: " + error.message);
     }
   );
 }
 
-function leaveCurrentRoom() {
-  if (stopRoomListener) stopRoomListener();
-  if (stopChatListener) stopChatListener();
-  stopRoomListener = null;
-  stopChatListener = null;
-  currentRoom = null;
-}
+
+/* LEAVE ROOM */
 
 $("leaveRoomBtn").onclick = () => {
   leaveCurrentRoom();
   showSection($("homeSection"));
+  toast("You left the room.");
 };
 
+
+/* COPY ROOM CODE */
+
+$("copyRoomBtn").onclick = async () => {
+  if (!currentRoom) return;
+
+  try {
+    await navigator.clipboard.writeText(currentRoom);
+    toast("Room code copied!");
+  } catch (error) {
+    toast("Your room code is: " + currentRoom);
+  }
+};
+
+
+/* SEND CHAT MESSAGE */
+
 async function sendMessage() {
-  if (!currentRoom || !currentUser) {
+  if (!currentUser || !currentRoom) {
     toast("Join a room first.");
     return;
   }
+
   const message = $("chatInput").value.trim();
+
   if (!message) return;
 
+  if (message.length > 500) {
+    toast("Message is too long. Maximum 500 characters.");
+    return;
+  }
+
   try {
-    await push(ref(db, "rooms/" + currentRoom + "/messages"), {
-      uid: currentUser.uid,
-      email: currentUser.email,
-      text: message,
-      sentAt: serverTimestamp()
-    });
+    await push(
+      ref(db, "rooms/" + currentRoom + "/messages"),
+      {
+        uid: currentUser.uid,
+        email: currentUser.email || "Member",
+        text: message,
+        sentAt: serverTimestamp()
+      }
+    );
+
     $("chatInput").value = "";
-  } catch (e) {
-    toast("Message error: " + e.message);
+
+  } catch (error) {
+    toast("Message error: " + error.message);
   }
 }
 
 $("sendBtn").onclick = sendMessage;
-$("chatInput").onkeydown = e => {
-  if (e.key === "Enter") sendMessage();
+
+$("chatInput").onkeydown = event => {
+  if (event.key === "Enter") sendMessage();
 };
 
+
+/* LOAD VIDEO URL */
+
 $("loadUrlBtn").onclick = async () => {
-  if (!currentRoom) {
-    toast("Join a room first.");
+  if (!currentRoom || !currentUser) {
+    toast("Create or join a room first.");
     return;
   }
+
   const url = $("videoUrl").value.trim();
-  if (!url.startsWith("https://") && !url.startsWith("http://")) {
+
+  if (!url.startsWith("https://") &&
+      !url.startsWith("http://")) {
     toast("Enter a valid video URL.");
     return;
   }
 
+  player.dataset.roomUrl = url;
+  player.src = url;
+  player.load();
+
   try {
-    await update(ref(db, "rooms/" + currentRoom + "/video"), {
-      url, playing: false, time: 0,
-      updatedBy: currentUser.uid
-    });
-    toast("Video link shared!");
-  } catch (e) {
-    toast("Video error: " + e.message);
+    await update(
+      ref(db, "rooms/" + currentRoom + "/video"),
+      {
+        url: url,
+        playing: false,
+        time: 0,
+        updatedBy: currentUser.uid
+      }
+    );
+
+    toast("Video link shared with your person!");
+
+  } catch (error) {
+    toast("Video error: " + error.message);
   }
 };
 
-$("pickFileBtn").onclick = () => $("fileInput").click();
 
-$("fileInput").onchange = e => {
-  const file = e.target.files[0];
+/* LOCAL VIDEO FILE */
+
+$("pickFileBtn").onclick = () => {
+  $("fileInput").click();
+};
+
+$("fileInput").onchange = event => {
+  const file = event.target.files[0];
+
   if (!file) return;
-  if (localVideoUrl) URL.revokeObjectURL(localVideoUrl);
+
+  if (localVideoUrl) {
+    URL.revokeObjectURL(localVideoUrl);
+  }
+
   localVideoUrl = URL.createObjectURL(file);
+
+  // Local files are not shared with the other person.
   player.dataset.roomUrl = "";
   player.src = localVideoUrl;
   player.load();
+
   toast("Local video loaded on this phone only.");
 };
 
-player.addEventListener("play", async () => {
-  if (!currentRoom || applyingRemoteChange) return;
+
+/* VIDEO PLAYBACK SYNC */
+
+async function publishVideoState(extra = {}) {
+  if (!currentRoom || !currentUser || applyingRemoteChange) return;
+
   try {
-    await update(ref(db, "rooms/" + currentRoom + "/video"), {
-      playing: true, time: player.currentTime,
-      updatedBy: currentUser.uid
-    });
-  } catch (e) { console.error(e); }
+    await update(
+      ref(db, "rooms/" + currentRoom + "/video"),
+      {
+        time: player.currentTime || 0,
+        playing: !player.paused,
+        updatedBy: currentUser.uid,
+        ...extra
+      }
+    );
+  } catch (error) {
+    console.error("Video sync error:", error);
+  }
+}
+
+
+player.addEventListener("play", () => {
+  if (player.dataset.roomUrl) {
+    publishVideoState();
+  }
 });
 
-player.addEventListener("pause", async () => {
-  if (!currentRoom || applyingRemoteChange) return;
-  try {
-    await update(ref(db, "rooms/" + currentRoom + "/video"), {
-      playing: false, time: player.currentTime,
-      updatedBy: currentUser.uid
-    });
-  } catch (e) { console.error(e); }
+player.addEventListener("pause", () => {
+  if (player.dataset.roomUrl) {
+    publishVideoState();
+  }
 });
 
-player.addEventListener("seeked", async () => {
-  if (!currentRoom || applyingRemoteChange) return;
-  try {
-    await update(ref(db, "rooms/" + currentRoom + "/video"), {
-      time: player.currentTime,
-      playing: !player.paused,
-      updatedBy: currentUser.uid
-    });
-  } catch (e) { console.error(e); }
+player.addEventListener("seeked", () => {
+  if (player.dataset.roomUrl) {
+    publishVideoState();
+  }
 });
 
-let lastSync = 0;
-player.addEventListener("timeupdate", async () => {
-  if (!currentRoom || applyingRemoteChange || player.paused) return;
-  if (Date.now() - lastSync < 3000) return;
-  lastSync = Date.now();
-  try {
-    await update(ref(db, "rooms/" + currentRoom + "/video"), {
-      time: player.currentTime,
-      updatedBy: currentUser.uid
-    });
-  } catch (e) { console.error(e); }
+
+player.addEventListener("timeupdate", () => {
+  if (!currentRoom ||
+      !currentUser ||
+      applyingRemoteChange ||
+      player.paused ||
+      !player.dataset.roomUrl) {
+    return;
+  }
+
+  const now = Date.now();
+
+  if (now - lastSync < 3000) return;
+
+  lastSync = now;
+  publishVideoState();
 });
+
+
+/* READY */
+
+console.log("TogetherFlix Firebase app initialized.");
+
 </script>
+
 </body>
 </html>
-
