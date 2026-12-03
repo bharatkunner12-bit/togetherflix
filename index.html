@@ -17,6 +17,7 @@
   --muted:#aaa8bd;
 }
 * { box-sizing:border-box; }
+
 body {
   margin:0;
   background:var(--bg);
@@ -24,6 +25,7 @@ body {
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
+
 header {
   padding:20px;
   display:flex;
@@ -31,6 +33,7 @@ header {
   align-items:center;
   border-bottom:1px solid #29283b;
 }
+
 .logo {
   font-size:24px;
   font-weight:800;
@@ -38,6 +41,7 @@ header {
   -webkit-background-clip:text;
   color:transparent;
 }
+
 button {
   border:0;
   border-radius:12px;
@@ -49,11 +53,13 @@ button {
 }
 button.secondary { background:#29283b; }
 button:disabled { opacity:.5; cursor:not-allowed; }
+
 main {
   width:min(100%,850px);
   margin:auto;
   padding:22px 16px 50px;
 }
+
 .card {
   background:var(--panel);
   border:1px solid #29283b;
@@ -61,9 +67,15 @@ main {
   padding:20px;
   margin:16px 0;
 }
+
 h1 { font-size:30px; margin:12px 0; }
 h2 { font-size:20px; margin-top:0; }
-p { color:var(--muted); line-height:1.5; }
+
+p {
+  color:var(--muted);
+  line-height:1.5;
+}
+
 input {
   width:100%;
   padding:14px;
@@ -74,19 +86,36 @@ input {
   color:white;
   font-size:15px;
 }
+
 .actions {
   display:flex;
   gap:10px;
   flex-wrap:wrap;
 }
 .actions button { flex:1; }
-#player {
+
+.player-wrap {
+  position:relative;
   width:100%;
-  max-height:460px;
-  background:black;
+  aspect-ratio:16 / 9;
+  background:#000;
   border-radius:14px;
+  overflow:hidden;
   margin-top:12px;
 }
+
+#youtubePlayer {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+#youtubePlayer iframe {
+  width:100%;
+  height:100%;
+}
+
 #chatMessages {
   height:230px;
   overflow:auto;
@@ -95,6 +124,7 @@ input {
   border-radius:12px;
   margin:12px 0;
 }
+
 .message {
   padding:9px 12px;
   background:#242238;
@@ -102,12 +132,15 @@ input {
   margin:7px 0;
   overflow-wrap:anywhere;
 }
+
 .message small {
   color:#c4b5fd;
   display:block;
   margin-bottom:4px;
 }
+
 .hidden { display:none!important; }
+
 #toast {
   position:fixed;
   bottom:20px;
@@ -117,19 +150,31 @@ input {
   padding:12px 18px;
   border-radius:12px;
   display:none;
-  z-index:10;
+  z-index:100;
   max-width:90%;
   text-align:center;
   overflow-wrap:anywhere;
 }
+
 #roomCodeLabel {
   color:#c4b5fd;
   letter-spacing:2px;
 }
+
 .note {
   font-size:12px;
   color:var(--muted);
 }
+
+.status {
+  padding:10px;
+  background:#0d0d18;
+  border-radius:10px;
+  color:#c4b5fd;
+  font-size:13px;
+  margin-top:12px;
+}
+
 @media(max-width:500px) {
   header { padding:15px; }
   .logo { font-size:20px; }
@@ -166,7 +211,9 @@ input {
       <button id="signupBtn" class="secondary">Create account</button>
     </div>
 
-    <p class="note" id="authStatus">Create an account or sign in to continue.</p>
+    <p class="note" id="authStatus">
+      Create an account or sign in to continue.
+    </p>
   </section>
 
   <!-- HOME -->
@@ -194,33 +241,44 @@ input {
     <div class="card">
       <h2>Our room ❤️</h2>
       <p>Room code: <strong id="roomCodeLabel"></strong></p>
-      <button class="secondary" id="copyRoomBtn">Copy room code</button>
+
+      <button class="secondary" id="copyRoomBtn">
+        Copy room code
+      </button>
+
       <p id="memberStatus">Waiting for your person...</p>
-      <button class="secondary" id="leaveRoomBtn">Leave room</button>
+
+      <button class="secondary" id="leaveRoomBtn">
+        Leave room
+      </button>
     </div>
 
+    <!-- YOUTUBE PLAYER -->
     <div class="card">
-      <h2>Choose a video 🎬</h2>
+      <h2>Choose a YouTube video 🎬</h2>
 
       <input id="videoUrl"
-        placeholder="Paste a direct video URL">
+        type="url"
+        placeholder="Paste YouTube video link">
 
-      <div class="actions">
-        <button id="loadUrlBtn">Load video</button>
-        <button class="secondary" id="pickFileBtn">Choose file</button>
+      <button id="loadUrlBtn">Load YouTube video</button>
+
+      <div class="player-wrap">
+        <div id="youtubePlayer"></div>
       </div>
 
-      <input type="file" id="fileInput"
-        accept="video/*" hidden>
-
-      <video id="player" controls playsinline></video>
+      <div class="status" id="videoStatus">
+        Waiting for a YouTube video...
+      </div>
 
       <p class="note">
-        Use a direct MP4 or compatible video URL for both phones.
-        A file selected from your phone plays only on that device.
+        Both people must use an embeddable YouTube video.
+        Play, Pause and Seek are synchronized through the room.
+        Some videos may not allow embedding.
       </p>
     </div>
 
+    <!-- CHAT -->
     <div class="card">
       <h2>Our chat 💬</h2>
 
@@ -230,6 +288,7 @@ input {
         <input id="chatInput"
           placeholder="Write a message..."
           style="flex:3">
+
         <button id="sendBtn" style="flex:1">Send</button>
       </div>
     </div>
@@ -242,8 +301,9 @@ input {
 
 <script type="module">
 
-import { initializeApp }
-  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
   getAuth,
@@ -286,7 +346,6 @@ const db = getDatabase(app);
 /* ELEMENTS */
 
 const $ = id => document.getElementById(id);
-const player = $("player");
 
 let currentUser = null;
 let currentRoom = null;
@@ -294,9 +353,20 @@ let currentRoom = null;
 let stopRoomListener = null;
 let stopChatListener = null;
 
+let ytPlayer = null;
+let ytReady = false;
+let ytLoadingPromise = null;
+
+let activeVideoId = null;
+let pendingRemoteState = null;
+
 let applyingRemoteChange = false;
-let localVideoUrl = null;
-let lastSync = 0;
+let remoteChangeTimer = null;
+
+let lastObservedTime = null;
+let lastObservedAt = null;
+let lastPublishTime = 0;
+let lastPublishedSeek = 0;
 
 
 /* HELPERS */
@@ -307,9 +377,14 @@ function toast(message) {
   box.style.display = "block";
 
   clearTimeout(window.toastTimer);
+
   window.toastTimer = setTimeout(() => {
     box.style.display = "none";
   }, 3500);
+}
+
+function setVideoStatus(message) {
+  $("videoStatus").textContent = message;
 }
 
 function showSection(section) {
@@ -325,27 +400,6 @@ function makeRoomCode() {
     .substring(2, 8).toUpperCase();
 }
 
-function showAuthError(error) {
-  const messages = {
-    "auth/email-already-in-use": "This email already has an account. Please login.",
-    "auth/invalid-email": "Please enter a valid email address.",
-    "auth/weak-password": "Password must be at least 6 characters.",
-    "auth/invalid-credential": "Email or password is incorrect.",
-    "auth/user-not-found": "No account found. Please create an account.",
-    "auth/wrong-password": "Incorrect password.",
-    "auth/network-request-failed": "Internet connection problem. Try again.",
-    "auth/too-many-requests": "Too many attempts. Please try again later.",
-    "auth/operation-not-allowed": "Email/password login is not enabled in Firebase."
-  };
-
-  const message = messages[error.code] ||
-    error.message ||
-    "Something went wrong.";
-
-  $("authStatus").textContent = message;
-  toast(message);
-}
-
 function stopRoomListeners() {
   if (stopRoomListener) stopRoomListener();
   if (stopChatListener) stopChatListener();
@@ -354,16 +408,514 @@ function stopRoomListeners() {
   stopChatListener = null;
 }
 
-function leaveCurrentRoom() {
-  stopRoomListeners();
-  currentRoom = null;
-  $("chatMessages").innerHTML = "";
+function showAuthError(error) {
+  const messages = {
+    "auth/email-already-in-use":
+      "This email already has an account. Please login.",
+
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+
+    "auth/weak-password":
+      "Password must be at least 6 characters.",
+
+    "auth/invalid-credential":
+      "Email or password is incorrect.",
+
+    "auth/user-not-found":
+      "No account found. Please create an account.",
+
+    "auth/wrong-password":
+      "Incorrect password.",
+
+    "auth/network-request-failed":
+      "Internet connection problem. Try again.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please try again later.",
+
+    "auth/operation-not-allowed":
+      "Email/password login is not enabled in Firebase."
+  };
+
+  const message =
+    messages[error.code] ||
+    error.message ||
+    "Something went wrong.";
+
+  $("authStatus").textContent = message;
+  toast(message);
 }
+
+
+/* YOUTUBE LINK PARSER */
+
+function getYouTubeVideoId(input) {
+  try {
+    const url = new URL(input.trim());
+
+    const host = url.hostname
+      .toLowerCase()
+      .replace(/^www\./, "");
+
+    let id = "";
+
+    if (host === "youtu.be") {
+      id = url.pathname.split("/")[1] || "";
+    }
+
+    else if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
+      if (url.pathname === "/watch") {
+        id = url.searchParams.get("v") || "";
+      }
+
+      else {
+        const parts = url.pathname.split("/");
+        const type = parts[1];
+
+        if (
+          ["embed", "shorts", "live", "v"].includes(type)
+        ) {
+          id = parts[2] || "";
+        }
+      }
+    }
+
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+      return null;
+    }
+
+    return id;
+
+  } catch (error) {
+    return null;
+  }
+}
+
+
+/* LOAD YOUTUBE IFRAME API */
+
+function loadYouTubeAPI() {
+
+  if (window.YT && window.YT.Player) {
+    return Promise.resolve();
+  }
+
+  if (ytLoadingPromise) {
+    return ytLoadingPromise;
+  }
+
+  ytLoadingPromise = new Promise((resolve, reject) => {
+
+    const timeout = setTimeout(() => {
+      reject(new Error("YouTube player could not load."));
+    }, 20000);
+
+    const previousCallback =
+      window.onYouTubeIframeAPIReady;
+
+    window.onYouTubeIframeAPIReady = () => {
+
+      clearTimeout(timeout);
+
+      if (typeof previousCallback === "function") {
+        previousCallback();
+      }
+
+      resolve();
+    };
+
+    let script = document.querySelector(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    );
+
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
+    script.onerror = () => {
+      clearTimeout(timeout);
+      reject(new Error("YouTube API could not be downloaded."));
+    };
+
+  });
+
+  return ytLoadingPromise;
+}
+
+
+/* CREATE YOUTUBE PLAYER */
+
+async function initializeYouTubePlayer() {
+
+  if (ytPlayer) return;
+
+  try {
+    setVideoStatus("Loading YouTube player...");
+
+    await loadYouTubeAPI();
+
+    if (ytPlayer) return;
+
+    ytPlayer = new YT.Player("youtubePlayer", {
+
+      width: "100%",
+      height: "100%",
+
+      playerVars: {
+        playsinline: 1,
+        controls: 1,
+        rel: 0,
+        fs: 1,
+        enablejsapi: 1
+      },
+
+      events: {
+
+        onReady: () => {
+
+          ytReady = true;
+
+          setVideoStatus(
+            "YouTube player ready. Paste a video link."
+          );
+
+          if (pendingRemoteState) {
+            const pending = pendingRemoteState;
+            pendingRemoteState = null;
+
+            loadRemoteVideo(pending);
+          }
+
+        },
+
+        onStateChange: event => {
+          handlePlayerState(event);
+        },
+
+        onError: event => {
+
+          const messages = {
+            2: "Invalid YouTube video ID.",
+            5: "This video cannot play in HTML5 player.",
+            100: "Video not found or private.",
+            101: "Owner has disabled embedding.",
+            150: "Owner has disabled embedding.",
+            153: "YouTube player could not verify its origin."
+          };
+
+          const message =
+            messages[event.data] ||
+            "YouTube playback error: " + event.data;
+
+          setVideoStatus(message);
+          toast(message);
+
+        }
+
+      }
+
+    });
+
+  } catch (error) {
+    setVideoStatus(error.message);
+    toast(error.message);
+  }
+}
+
+
+/* APPLY REMOTE CHANGE */
+
+function beginRemoteChange() {
+  applyingRemoteChange = true;
+
+  clearTimeout(remoteChangeTimer);
+
+  remoteChangeTimer = setTimeout(() => {
+    applyingRemoteChange = false;
+  }, 1200);
+}
+
+function endRemoteChangeSoon() {
+  clearTimeout(remoteChangeTimer);
+
+  remoteChangeTimer = setTimeout(() => {
+    applyingRemoteChange = false;
+  }, 1200);
+}
+
+
+/* CUE A VIDEO */
+
+function cueVideo(videoId, startSeconds = 0) {
+
+  if (!ytReady || !ytPlayer) return;
+
+  beginRemoteChange();
+
+  ytPlayer.cueVideoById({
+    videoId,
+    startSeconds: Math.max(0, startSeconds)
+  });
+
+  endRemoteChangeSoon();
+
+  lastObservedTime = startSeconds;
+  lastObservedAt = Date.now();
+}
+
+
+/* LOAD REMOTE VIDEO */
+
+function loadRemoteVideo(videoData) {
+
+  if (!videoData || !videoData.videoId) return;
+
+  const videoId = videoData.videoId;
+
+  if (!ytReady || !ytPlayer) {
+    pendingRemoteState = videoData;
+    return;
+  }
+
+  activeVideoId = videoId;
+
+  const startTime = Number(videoData.time) || 0;
+
+  cueVideo(videoId, startTime);
+
+  setVideoStatus("Video loaded. Waiting for playback...");
+
+  // Apply remote playback state after YouTube has cued the video.
+  setTimeout(() => {
+    if (
+      !currentRoom ||
+      activeVideoId !== videoId ||
+      !ytReady
+    ) return;
+
+    applyRemotePlaybackState(videoData);
+  }, 1300);
+}
+
+
+/* APPLY REMOTE PLAY / PAUSE / SEEK */
+
+function applyRemotePlaybackState(videoData) {
+
+  if (!ytReady || !ytPlayer || !videoData) return;
+
+  if (videoData.videoId !== activeVideoId) return;
+
+  const targetTime = Number(videoData.time) || 0;
+
+  let currentTime = 0;
+  let playerState = -1;
+
+  try {
+    currentTime = ytPlayer.getCurrentTime() || 0;
+    playerState = ytPlayer.getPlayerState();
+  } catch (error) {
+    return;
+  }
+
+  beginRemoteChange();
+
+  if (Math.abs(currentTime - targetTime) > 1.8) {
+    ytPlayer.seekTo(targetTime, true);
+  }
+
+  if (videoData.playing) {
+
+    if (playerState !== YT.PlayerState.PLAYING) {
+      ytPlayer.playVideo();
+    }
+
+    setVideoStatus("Playing together ❤️");
+
+  } else {
+
+    if (
+      playerState === YT.PlayerState.PLAYING ||
+      playerState === YT.PlayerState.BUFFERING
+    ) {
+      ytPlayer.pauseVideo();
+    }
+
+    setVideoStatus("Paused together.");
+
+  }
+
+  lastObservedTime = targetTime;
+  lastObservedAt = Date.now();
+
+  endRemoteChangeSoon();
+}
+
+
+/* PUBLISH VIDEO STATE */
+
+async function publishVideoState(extra = {}) {
+
+  if (
+    !currentRoom ||
+    !currentUser ||
+    !activeVideoId ||
+    !ytReady ||
+    applyingRemoteChange
+  ) return;
+
+  try {
+
+    const time = ytPlayer.getCurrentTime() || 0;
+
+    const state = ytPlayer.getPlayerState();
+
+    const playing =
+      state === YT.PlayerState.PLAYING;
+
+    await update(
+      ref(db, "rooms/" + currentRoom + "/video"),
+      {
+        type: "youtube",
+        url: "https://www.youtube.com/watch?v=" + activeVideoId,
+        videoId: activeVideoId,
+        time,
+        playing,
+        updatedBy: currentUser.uid,
+        updatedAt: serverTimestamp(),
+        ...extra
+      }
+    );
+
+  } catch (error) {
+    console.error("Video sync error:", error);
+  }
+}
+
+
+/* PLAYER STATE EVENTS */
+
+function handlePlayerState(event) {
+
+  if (applyingRemoteChange) return;
+
+  if (!currentRoom || !currentUser || !activeVideoId) {
+    return;
+  }
+
+  if (event.data === YT.PlayerState.PLAYING) {
+
+    setVideoStatus("Playing together ❤️");
+
+    lastObservedTime = ytPlayer.getCurrentTime() || 0;
+    lastObservedAt = Date.now();
+
+    publishVideoState();
+
+  }
+
+  else if (event.data === YT.PlayerState.PAUSED) {
+
+    setVideoStatus("Paused.");
+
+    publishVideoState();
+
+  }
+
+  else if (event.data === YT.PlayerState.ENDED) {
+
+    setVideoStatus("Movie finished. ❤️");
+
+    publishVideoState({
+      playing: false
+    });
+
+  }
+
+}
+
+
+/* PLAYBACK MONITOR
+   Detects seeking and periodically synchronizes time.
+*/
+
+setInterval(() => {
+
+  if (
+    !currentRoom ||
+    !currentUser ||
+    !ytReady ||
+    !ytPlayer ||
+    !activeVideoId ||
+    applyingRemoteChange
+  ) return;
+
+  let currentTime;
+  let state;
+
+  try {
+    currentTime = ytPlayer.getCurrentTime() || 0;
+    state = ytPlayer.getPlayerState();
+  } catch (error) {
+    return;
+  }
+
+  const now = Date.now();
+
+  if (lastObservedTime !== null && lastObservedAt !== null) {
+
+    const elapsed =
+      (now - lastObservedAt) / 1000;
+
+    const expectedTime =
+      state === YT.PlayerState.PLAYING
+        ? lastObservedTime + elapsed
+        : lastObservedTime;
+
+    const difference =
+      Math.abs(currentTime - expectedTime);
+
+    // Detect a manual seek.
+    if (difference > 1.7) {
+
+      if (now - lastPublishedSeek > 700) {
+        lastPublishedSeek = now;
+        publishVideoState();
+      }
+
+    }
+
+  }
+
+  lastObservedTime = currentTime;
+  lastObservedAt = now;
+
+  // Publish playback time periodically.
+  if (
+    state === YT.PlayerState.PLAYING &&
+    now - lastPublishTime >= 2500
+  ) {
+
+    lastPublishTime = now;
+    publishVideoState();
+
+  }
+
+}, 500);
 
 
 /* AUTHENTICATION */
 
 $("signupBtn").onclick = async () => {
+
   const email = $("email").value.trim();
   const password = $("password").value;
 
@@ -381,18 +933,30 @@ $("signupBtn").onclick = async () => {
   $("authStatus").textContent = "Creating your account...";
 
   try {
-    await createUserWithEmailAndPassword(auth, email, password);
-    $("authStatus").textContent = "Account created successfully!";
+
+    await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    $("authStatus").textContent =
+      "Account created successfully!";
+
     toast("Account created! ❤️");
+
   } catch (error) {
     showAuthError(error);
+
   } finally {
     $("signupBtn").disabled = false;
   }
+
 };
 
 
 $("loginBtn").onclick = async () => {
+
   const email = $("email").value.trim();
   const password = $("password").value;
 
@@ -405,45 +969,69 @@ $("loginBtn").onclick = async () => {
   $("authStatus").textContent = "Signing in...";
 
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
     toast("Welcome back!");
+
   } catch (error) {
     showAuthError(error);
+
   } finally {
     $("loginBtn").disabled = false;
   }
+
 };
 
 
 $("logoutBtn").onclick = async () => {
+
   try {
     leaveCurrentRoom();
     await signOut(auth);
     toast("Logged out.");
+
   } catch (error) {
     toast(error.message);
   }
+
 };
 
 
 onAuthStateChanged(auth, user => {
+
   currentUser = user;
 
   if (user) {
-    $("authStatus").textContent = "Signed in: " + user.email;
+
+    $("authStatus").textContent =
+      "Signed in: " + user.email;
+
     $("logoutBtn").classList.remove("hidden");
+
     showSection($("homeSection"));
+
   } else {
+
     leaveCurrentRoom();
+
     $("logoutBtn").classList.add("hidden");
+
     showSection($("authSection"));
+
   }
+
 });
 
 
 /* CREATE ROOM */
 
 $("createRoomBtn").onclick = async () => {
+
   if (!currentUser) {
     toast("Please login first.");
     return;
@@ -454,7 +1042,9 @@ $("createRoomBtn").onclick = async () => {
   $("createRoomBtn").disabled = true;
 
   try {
+
     await set(ref(db, "rooms/" + code), {
+
       createdBy: currentUser.uid,
       createdAt: serverTimestamp(),
 
@@ -463,32 +1053,43 @@ $("createRoomBtn").onclick = async () => {
       },
 
       video: {
+        type: "youtube",
         url: "",
+        videoId: "",
         playing: false,
         time: 0
       }
+
     });
 
     enterRoom(code);
+
     toast("Room created! Share your code ❤️");
 
   } catch (error) {
+
     toast("Room creation failed: " + error.message);
+
   } finally {
+
     $("createRoomBtn").disabled = false;
+
   }
+
 };
 
 
 /* JOIN ROOM */
 
 $("joinRoomBtn").onclick = async () => {
+
   if (!currentUser) {
     toast("Please login first.");
     return;
   }
 
-  const code = $("roomCodeInput").value.trim().toUpperCase();
+  const code =
+    $("roomCodeInput").value.trim().toUpperCase();
 
   if (!code) {
     toast("Enter a room code.");
@@ -498,117 +1099,136 @@ $("joinRoomBtn").onclick = async () => {
   $("joinRoomBtn").disabled = true;
 
   try {
+
+    const roomSnapshot = await new Promise(
+      (resolve, reject) => {
+
+        onValue(
+          ref(db, "rooms/" + code),
+          snapshot => resolve(snapshot),
+          error => reject(error),
+          { onlyOnce: true }
+        );
+
+      }
+    );
+
+    if (!roomSnapshot.exists()) {
+      toast("Room not found. Check the room code.");
+      return;
+    }
+
     await set(
-      ref(db, "rooms/" + code + "/members/" + currentUser.uid),
+      ref(
+        db,
+        "rooms/" + code +
+        "/members/" + currentUser.uid
+      ),
       true
     );
 
     enterRoom(code);
+
     toast("Joined room! ❤️");
 
   } catch (error) {
+
     toast("Could not join room: " + error.message);
+
   } finally {
+
     $("joinRoomBtn").disabled = false;
+
   }
+
 };
 
 
 /* ENTER ROOM */
 
 function enterRoom(code) {
+
   leaveCurrentRoom();
 
   currentRoom = code;
+
+  activeVideoId = null;
+  pendingRemoteState = null;
 
   $("roomCodeLabel").textContent = code;
   $("chatMessages").innerHTML = "";
 
   showSection($("roomSection"));
 
+  initializeYouTubePlayer();
+
   const roomRef = ref(db, "rooms/" + code);
 
-  stopRoomListener = onValue(roomRef, snapshot => {
+  stopRoomListener = onValue(
+    roomRef,
+    snapshot => {
 
-    if (!snapshot.exists()) {
-      toast("Room does not exist.");
-      leaveCurrentRoom();
-      showSection($("homeSection"));
-      return;
-    }
+      if (!snapshot.exists()) {
 
-    const room = snapshot.val();
+        toast("Room does not exist.");
 
-    const members = room.members || {};
-    const memberCount = Object.keys(members).length;
+        leaveCurrentRoom();
 
-    $("memberStatus").textContent =
-      memberCount >= 2
-        ? "Both of you are here ❤️"
-        : "Waiting for your person...";
+        showSection($("homeSection"));
 
-    const videoData = room.video || {};
-
-    if (!videoData.url) return;
-
-    // Do not apply our own changes back to our player.
-    if (videoData.updatedBy === currentUser.uid) return;
-
-    if (videoData.url !== player.dataset.roomUrl) {
-      player.dataset.roomUrl = videoData.url;
-      applyingRemoteChange = true;
-      player.src = videoData.url;
-      player.load();
-
-      player.onloadedmetadata = () => {
-        applyingRemoteChange = false;
-      };
-    }
-
-    if (videoData.url === player.dataset.roomUrl) {
-
-      if (Math.abs(player.currentTime - (videoData.time || 0)) > 2) {
-        applyingRemoteChange = true;
-        player.currentTime = videoData.time || 0;
-
-        setTimeout(() => {
-          applyingRemoteChange = false;
-        }, 500);
+        return;
       }
 
-      if (videoData.playing && player.paused) {
-        applyingRemoteChange = true;
+      const room = snapshot.val();
 
-        player.play().catch(() => {
-          toast("Tap Play on your phone to start the video.");
-        });
+      const members = room.members || {};
 
-        setTimeout(() => {
-          applyingRemoteChange = false;
-        }, 700);
+      const memberCount =
+        Object.keys(members).length;
 
-      } else if (!videoData.playing && !player.paused) {
-        applyingRemoteChange = true;
-        player.pause();
+      $("memberStatus").textContent =
+        memberCount >= 2
+          ? "Both of you are here ❤️"
+          : "Waiting for your person...";
 
-        setTimeout(() => {
-          applyingRemoteChange = false;
-        }, 500);
+      const videoData = room.video || {};
+
+      if (!videoData.videoId) return;
+
+      // Ignore our own Firebase updates.
+      if (videoData.updatedBy === currentUser.uid) {
+        return;
       }
-    }
 
-  }, error => {
-    toast("Room connection error: " + error.message);
-  });
+      // A new video was shared.
+      if (videoData.videoId !== activeVideoId) {
+
+        activeVideoId = videoData.videoId;
+
+        loadRemoteVideo(videoData);
+
+        return;
+      }
+
+      // Existing video: apply remote playback changes.
+      applyRemotePlaybackState(videoData);
+
+    },
+    error => {
+      toast("Room connection error: " + error.message);
+    }
+  );
 
 
   /* CHAT LISTENER */
 
   stopChatListener = onChildAdded(
     ref(db, "rooms/" + code + "/messages"),
+
     snapshot => {
 
       const message = snapshot.val();
+
       if (!message) return;
 
       const item = document.createElement("div");
@@ -623,43 +1243,80 @@ function enterRoom(code) {
       item.append(name, body);
 
       $("chatMessages").appendChild(item);
+
       $("chatMessages").scrollTop =
         $("chatMessages").scrollHeight;
 
     },
+
     error => {
       toast("Chat connection error: " + error.message);
     }
+
   );
+
 }
 
 
 /* LEAVE ROOM */
 
+function leaveCurrentRoom() {
+
+  stopRoomListeners();
+
+  currentRoom = null;
+
+  activeVideoId = null;
+  pendingRemoteState = null;
+
+  $("chatMessages").innerHTML = "";
+
+  setVideoStatus("Waiting for a YouTube video...");
+
+  if (ytReady && ytPlayer) {
+    try {
+      ytPlayer.stopVideo();
+    } catch (error) {}
+  }
+
+}
+
 $("leaveRoomBtn").onclick = () => {
+
   leaveCurrentRoom();
+
   showSection($("homeSection"));
+
   toast("You left the room.");
+
 };
 
 
 /* COPY ROOM CODE */
 
 $("copyRoomBtn").onclick = async () => {
+
   if (!currentRoom) return;
 
   try {
+
     await navigator.clipboard.writeText(currentRoom);
+
     toast("Room code copied!");
+
   } catch (error) {
+
     toast("Your room code is: " + currentRoom);
+
   }
+
 };
 
 
 /* SEND CHAT MESSAGE */
 
 async function sendMessage() {
+
   if (!currentUser || !currentRoom) {
     toast("Join a room first.");
     return;
@@ -675,6 +1332,7 @@ async function sendMessage() {
   }
 
   try {
+
     await push(
       ref(db, "rooms/" + currentRoom + "/messages"),
       {
@@ -688,8 +1346,11 @@ async function sendMessage() {
     $("chatInput").value = "";
 
   } catch (error) {
+
     toast("Message error: " + error.message);
+
   }
+
 }
 
 $("sendBtn").onclick = sendMessage;
@@ -699,9 +1360,10 @@ $("chatInput").onkeydown = event => {
 };
 
 
-/* LOAD VIDEO URL */
+/* LOAD YOUTUBE VIDEO */
 
 $("loadUrlBtn").onclick = async () => {
+
   if (!currentRoom || !currentUser) {
     toast("Create or join a room first.");
     return;
@@ -709,122 +1371,77 @@ $("loadUrlBtn").onclick = async () => {
 
   const url = $("videoUrl").value.trim();
 
-  if (!url.startsWith("https://") &&
-      !url.startsWith("http://")) {
-    toast("Enter a valid video URL.");
+  const videoId = getYouTubeVideoId(url);
+
+  if (!videoId) {
+
+    toast("Please enter a valid YouTube video link.");
+
     return;
   }
 
-  player.dataset.roomUrl = url;
-  player.src = url;
-  player.load();
+  $("loadUrlBtn").disabled = true;
 
   try {
+
+    await initializeYouTubePlayer();
+
+    activeVideoId = videoId;
+
+    pendingRemoteState = null;
+
+    lastObservedTime = 0;
+    lastObservedAt = Date.now();
+
+    // Cue the video locally.
+    if (ytReady && ytPlayer) {
+      cueVideo(videoId, 0);
+    } else {
+      pendingRemoteState = {
+        videoId,
+        time: 0,
+        playing: false
+      };
+    }
+
+    // Share the video with the room.
     await update(
       ref(db, "rooms/" + currentRoom + "/video"),
       {
-        url: url,
+        type: "youtube",
+        url: "https://www.youtube.com/watch?v=" + videoId,
+        videoId,
         playing: false,
         time: 0,
-        updatedBy: currentUser.uid
-      }
-    );
-
-    toast("Video link shared with your person!");
-
-  } catch (error) {
-    toast("Video error: " + error.message);
-  }
-};
-
-
-/* LOCAL VIDEO FILE */
-
-$("pickFileBtn").onclick = () => {
-  $("fileInput").click();
-};
-
-$("fileInput").onchange = event => {
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  if (localVideoUrl) {
-    URL.revokeObjectURL(localVideoUrl);
-  }
-
-  localVideoUrl = URL.createObjectURL(file);
-
-  // Local files are not shared with the other person.
-  player.dataset.roomUrl = "";
-  player.src = localVideoUrl;
-  player.load();
-
-  toast("Local video loaded on this phone only.");
-};
-
-
-/* VIDEO PLAYBACK SYNC */
-
-async function publishVideoState(extra = {}) {
-  if (!currentRoom || !currentUser || applyingRemoteChange) return;
-
-  try {
-    await update(
-      ref(db, "rooms/" + currentRoom + "/video"),
-      {
-        time: player.currentTime || 0,
-        playing: !player.paused,
         updatedBy: currentUser.uid,
-        ...extra
+        updatedAt: serverTimestamp()
       }
     );
+
+    setVideoStatus(
+      "YouTube video loaded. Press Play to start watching!"
+    );
+
+    toast("YouTube video shared with your person! ❤️");
+
   } catch (error) {
-    console.error("Video sync error:", error);
-  }
-}
 
+    toast("Could not load video: " + error.message);
 
-player.addEventListener("play", () => {
-  if (player.dataset.roomUrl) {
-    publishVideoState();
-  }
-});
+  } finally {
 
-player.addEventListener("pause", () => {
-  if (player.dataset.roomUrl) {
-    publishVideoState();
-  }
-});
+    $("loadUrlBtn").disabled = false;
 
-player.addEventListener("seeked", () => {
-  if (player.dataset.roomUrl) {
-    publishVideoState();
-  }
-});
-
-
-player.addEventListener("timeupdate", () => {
-  if (!currentRoom ||
-      !currentUser ||
-      applyingRemoteChange ||
-      player.paused ||
-      !player.dataset.roomUrl) {
-    return;
   }
 
-  const now = Date.now();
-
-  if (now - lastSync < 3000) return;
-
-  lastSync = now;
-  publishVideoState();
-});
+};
 
 
 /* READY */
 
-console.log("TogetherFlix Firebase app initialized.");
+console.log(
+  "TogetherFlix YouTube Sync version initialized."
+);
 
 </script>
 
