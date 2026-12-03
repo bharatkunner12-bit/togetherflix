@@ -299,13 +299,29 @@ $("createRoomBtn").onclick = async () => {
   }
 };
 
+
 $("joinRoomBtn").onclick = async () => {
   if (!currentUser) return;
+
   const code = $("roomCodeInput").value.trim().toUpperCase();
+
   if (!code) {
     toast("Enter room code.");
     return;
   }
+
+  try {
+    await update(ref(db, "rooms/" + code + "/members"), {
+      [currentUser.uid]: true
+    });
+
+    enterRoom(code);
+    toast("Joined room!");
+  } catch (error) {
+    toast("Room join failed. Check the code or room capacity.");
+  }
+};
+
 
   try {
     const roomRef = ref(db, "rooms/" + code);
