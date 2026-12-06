@@ -18,6 +18,7 @@
   --text:#f8f7ff;
   --muted:#aaa8bd;
 }
+
 * { box-sizing:border-box; }
 
 body {
@@ -27,6 +28,7 @@ body {
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
+
 body.cinema-active { overflow:hidden; }
 
 header {
@@ -36,6 +38,7 @@ header {
   align-items:center;
   border-bottom:1px solid #29283b;
 }
+
 .logo {
   font-size:24px;
   font-weight:800;
@@ -43,6 +46,7 @@ header {
   -webkit-background-clip:text;
   color:transparent;
 }
+
 button {
   border:0;
   border-radius:12px;
@@ -52,6 +56,7 @@ button {
   font-weight:700;
   cursor:pointer;
 }
+
 button.secondary { background:#29283b; }
 button:disabled { opacity:.5; cursor:not-allowed; }
 
@@ -60,6 +65,7 @@ main {
   margin:auto;
   padding:22px 16px 50px;
 }
+
 .card {
   background:var(--panel);
   border:1px solid #29283b;
@@ -67,6 +73,7 @@ main {
   padding:20px;
   margin:16px 0;
 }
+
 h1 { font-size:30px; margin:12px 0; }
 h2 { font-size:20px; margin-top:0; }
 p { color:var(--muted); line-height:1.5; }
@@ -81,11 +88,13 @@ input {
   color:white;
   font-size:15px;
 }
+
 .actions {
   display:flex;
   gap:10px;
   flex-wrap:wrap;
 }
+
 .actions button { flex:1; }
 
 .hidden { display:none!important; }
@@ -104,14 +113,17 @@ input {
   text-align:center;
   overflow-wrap:anywhere;
 }
+
 #roomCodeLabel {
   color:#c4b5fd;
   letter-spacing:2px;
 }
+
 .note {
   font-size:12px;
   color:var(--muted);
 }
+
 .status {
   padding:10px;
   background:#0d0d18;
@@ -133,6 +145,7 @@ input {
   margin-top:12px;
   isolation:isolate;
 }
+
 #youtubePlayer {
   position:absolute;
   inset:0;
@@ -140,6 +153,7 @@ input {
   height:100%;
   z-index:1;
 }
+
 #youtubePlayer iframe {
   width:100%;
   height:100%;
@@ -161,12 +175,14 @@ input {
   overflow:hidden;
   background:#000;
 }
+
 .player-wrap.cinema-mode #youtubePlayer {
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
 }
+
 .player-wrap.cinema-mode #youtubePlayer iframe {
   width:100%;
   height:100%;
@@ -176,38 +192,39 @@ input {
 
 .player-tool {
   position:absolute;
-  z-index:15;
+  z-index:30;
   border:1px solid #ffffff35;
   background:#171526aa;
   backdrop-filter:blur(8px);
   color:white;
   padding:10px 13px;
   border-radius:13px;
-  opacity:.48;
+  opacity:.65;
   transition:opacity .2s, background .2s;
   min-width:44px;
   min-height:44px;
 }
+
 .player-tool:active,
 .player-tool:focus,
 .player-tool:hover {
   opacity:1;
   background:#29243e;
 }
+
 #fullscreenBtn {
   top:10px;
   right:10px;
   font-size:19px;
 }
+
 #chatFab {
   right:12px;
   bottom:12px;
   font-size:21px;
   padding:9px 13px;
 }
-#chatFab .chat-icon {
-  display:inline-block;
-}
+
 #unreadBadge {
   position:absolute;
   top:-7px;
@@ -226,105 +243,127 @@ input {
   border:2px solid #151522;
 }
 
-/* FLOATING CHAT PANEL */
+/* LIVE STREAM CHAT OVERLAY */
 
 .chat-panel {
   display:none;
   position:absolute;
   z-index:20;
-  right:12px;
-  bottom:68px;
-  width:min(360px,calc(100% - 24px));
-  height:min(65%,460px);
-  min-height:150px;
-  background:#141322f5;
-  border:1px solid #ffffff30;
-  border-radius:17px;
-  backdrop-filter:blur(15px);
-  box-shadow:0 10px 40px #0009;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  height:78%;
+  min-height:0;
+  background:linear-gradient(
+    to bottom,
+    transparent 0%,
+    #08081125 25%,
+    #0808118a 65%,
+    #080811d9 100%
+  );
+  border:0;
+  border-radius:0;
+  box-shadow:none;
   overflow:hidden;
   flex-direction:column;
+  pointer-events:none;
 }
+
 .chat-panel.open { display:flex; }
 
-.chat-header {
-  padding:12px 14px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #ffffff20;
-  flex-shrink:0;
-}
-.chat-header strong {
-  font-size:15px;
-}
-#closeChatBtn {
-  background:#29283b;
-  padding:6px 11px;
-  border-radius:9px;
-  font-size:18px;
-}
+.chat-header { display:none; }
+
 #chatMessages {
   flex:1;
   min-height:0;
   overflow-y:auto;
-  padding:10px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:flex-start;
   overscroll-behavior:contain;
+  pointer-events:auto;
+  scrollbar-width:thin;
 }
+
 .message {
-  padding:9px 11px;
-  background:#242238;
+  width:fit-content;
+  max-width:90%;
+  padding:7px 11px;
+  background:#0909118c;
+  border:1px solid #ffffff12;
   border-radius:12px;
-  margin:7px 0;
+  margin:4px 0;
   overflow-wrap:anywhere;
   font-size:14px;
+  color:white;
+  text-shadow:0 1px 3px #000;
+  backdrop-filter:blur(3px);
 }
+
 .message small {
-  color:#c4b5fd;
+  color:#d8b4fe;
   display:block;
-  margin-bottom:4px;
+  margin-bottom:3px;
   font-size:11px;
+  font-weight:bold;
 }
+
+/* MESSAGE INPUT */
+
 .chat-compose {
   display:flex;
-  gap:7px;
-  padding:9px;
-  border-top:1px solid #ffffff20;
+  gap:8px;
+  padding:10px;
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
   flex-shrink:0;
-  background:#11101c;
+  background:#090911a8;
+  pointer-events:auto;
+  backdrop-filter:blur(10px);
 }
+
 .chat-compose input {
   flex:1;
   min-width:0;
   margin:0;
-  padding:11px;
+  padding:11px 13px;
   font-size:14px;
+  border-radius:22px;
+  background:#242238e8;
 }
+
 .chat-compose button {
-  padding:10px 13px;
+  padding:10px 16px;
+  border-radius:22px;
   flex:0 0 auto;
 }
 
-/* FULLSCREEN CHAT SIZE */
+/* CINEMA MODE CHAT */
 
 .cinema-mode .chat-panel {
-  width:min(380px,calc(100% - 24px));
-  height:min(62%,460px);
-  min-height:210px;
-  bottom:72px;
+  width:100%;
+  height:42%;
+  min-height:170px;
+  bottom:0;
+  left:0;
+  right:0;
 }
+
 .cinema-mode #fullscreenBtn {
   top:max(12px,env(safe-area-inset-top));
   right:12px;
 }
+
 .cinema-mode #chatFab {
   bottom:max(14px,env(safe-area-inset-bottom));
 }
 
-/* NORMAL PLAYER CHAT SIZE */
+/* NORMAL PLAYER CHAT */
 
 .player-wrap:not(.cinema-mode) .chat-panel {
-  height:calc(100% - 70px);
+  height:78%;
   min-height:0;
 }
 
@@ -333,7 +372,10 @@ input {
   .logo { font-size:20px; }
   .card { padding:16px; }
   h1 { font-size:26px; }
-  .chat-panel { right:7px; width:calc(100% - 14px); }
+
+  .chat-compose { padding:7px; }
+
+  .message { font-size:13px; }
 }
 </style>
 </head>
@@ -348,6 +390,7 @@ input {
 <main>
 
   <!-- LOGIN / SIGNUP -->
+
   <section id="authSection" class="card">
     <h1>Watch together. ❤️</h1>
     <p>Sign in and create a private room for two.</p>
@@ -371,6 +414,7 @@ input {
   </section>
 
   <!-- HOME -->
+
   <section id="homeSection" class="hidden">
 
     <div class="card">
@@ -390,6 +434,7 @@ input {
   </section>
 
   <!-- ROOM -->
+
   <section id="roomSection" class="hidden">
 
     <div class="card">
@@ -407,7 +452,7 @@ input {
       </button>
     </div>
 
-    <!-- YOUTUBE PLAYER + FLOATING CHAT -->
+    <!-- VIDEO AND LIVE CHAT -->
 
     <div class="card">
       <h2>Choose a YouTube video 🎬</h2>
@@ -433,9 +478,9 @@ input {
         <button
           class="player-tool"
           id="chatFab"
-          aria-label="Open chat"
-          title="Open chat">
-          <span class="chat-icon">💬</span>
+          aria-label="Hide or show live chat"
+          title="Hide or show chat">
+          💬
           <span id="unreadBadge">0</span>
         </button>
 
@@ -471,7 +516,7 @@ input {
 
       <p class="note">
         Use the ⛶ button for TogetherFlix fullscreen mode.
-        This keeps the floating chat available over the video.
+        Live chat stays over the video.
       </p>
     </div>
 
@@ -509,7 +554,7 @@ import {
 /* FIREBASE CONFIG */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAqVHuQ6lD6Jm_B8UqXjA24VRkLockh40U",
+  apiKey: "AIzaSyAqVHuQ6lD6Jm_B8U8qXjA24VRkLockh40U",
   authDomain: "togetherflix-66efd.firebaseapp.com",
   databaseURL: "https://togetherflix-66efd-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "togetherflix-66efd",
@@ -651,15 +696,10 @@ function updateUnreadBadge() {
 
 function openChat() {
   chatIsOpen = true;
-
   $("chatPanel").classList.add("open");
 
   unreadCount = 0;
   updateUnreadBadge();
-
-  setTimeout(() => {
-    $("chatInput").focus();
-  }, 100);
 }
 
 function closeChat() {
@@ -1430,13 +1470,15 @@ function enterRoom(code) {
   knownMessageKeys = new Set();
   unreadCount = 0;
 
-  closeChat();
   updateUnreadBadge();
 
   $("roomCodeLabel").textContent = code;
   $("chatMessages").innerHTML = "";
 
   showSection($("roomSection"));
+
+  // Show live chat automatically when entering a room.
+  openChat();
 
   initializeYouTubePlayer();
 
@@ -1501,6 +1543,7 @@ function enterRoom(code) {
     snapshot => {
 
       const messages = snapshot.val() || {};
+
       const wasAtBottom =
         $("chatMessages").scrollHeight -
         $("chatMessages").scrollTop -
@@ -1511,16 +1554,21 @@ function enterRoom(code) {
       Object.entries(messages).forEach(([key, message]) => {
 
         if (!knownMessageKeys.has(key)) {
+
           knownMessageKeys.add(key);
 
-          if (!chatInitialLoad && message.uid !== currentUser.uid) {
+          if (
+            !chatInitialLoad &&
+            message.uid !== currentUser.uid
+          ) {
             newMessages.push(message);
           }
+
         }
 
       });
 
-      // Initial messages are loaded without unread notifications.
+      // Existing messages do not count as unread.
       if (chatInitialLoad) {
         chatInitialLoad = false;
       } else if (!chatIsOpen) {
@@ -1528,7 +1576,7 @@ function enterRoom(code) {
         updateUnreadBadge();
       }
 
-      // Render messages.
+      // Render messages safely.
       $("chatMessages").innerHTML = "";
 
       Object.entries(messages).forEach(([key, message]) => {
@@ -1755,7 +1803,7 @@ $("loadUrlBtn").onclick = async () => {
 /* READY */
 
 console.log(
-  "TogetherFlix Floating Chat + Custom Fullscreen initialized."
+  "TogetherFlix Live Chat Overlay initialized."
 );
 
 </script>
